@@ -4,14 +4,18 @@ import (
 	"log"
 
 	"event-ticket-booking/config"
+	"event-ticket-booking/internal/handler"
+	"event-ticket-booking/internal/repository"
 	"event-ticket-booking/internal/routes"
+	"event-ticket-booking/internal/service"
 )
 
 func main() {
-	// Load configuration from .env.
-	cfg := config.LoadConfig()
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		log.Fatal("Failed to load configuration:", err)
+	}
 
-	// Connect to MySQL.
 	db, err := config.ConnectDatabase(cfg)
 	if err != nil {
 		log.Fatal("Failed to connect to MySQL:", err)
@@ -20,11 +24,16 @@ func main() {
 
 	log.Println("Connected to MySQL successfully!")
 
-	// Set up API routes.
-	router := routes.SetupRouter()
+	healthRepo := repository.NewHealthRepository(db)
 
-	// Start the server.
+	healthService := service.NewHealthService(healthRepo)
+
+	healthHandler := handler.NewHealthHandler(healthService)
+
+	router := routes.SetupRouter(healthHandler)
+
 	address := ":" + cfg.AppPort
+
 	log.Println("Starting server on port", cfg.AppPort)
 
 	if err := router.Run(address); err != nil {

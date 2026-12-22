@@ -6,10 +6,10 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRouter() *gin.Engine {
+func SetupRouter(healthHandler *handler.HealthHandler) *gin.Engine {
 	router := gin.Default()
 
-	router.GET("/health", handler.HealthCheck)
+	router.GET("/health", healthHandler.Check)
 
 	return router
 }
